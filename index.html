@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NTP Device Dashboard</title>
+    <meta http-equiv="refresh" content="300">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #333333;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th {
+            background-color: #333333;
+            color: white;
+            padding: 10px;
+        }
+        td {
+            padding: 10px;
+            border: 1px solid #dddddd;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .online {
+            color: green;
+            font-weight: bold;
+        }
+        .offline {
+            color: red;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .btn {
+            background-color: #333333;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background-color: #555555;
+        }
+        .btn-disabled {
+            background-color: #999999;
+            cursor: not-allowed;
+        }
+        #cooldown-msg {
+            font-size: 13px;
+            color: #666666;
+            vertical-align: middle;
+        }
+        .info-bar {
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #666666;
+        }
+    </style>
+</head>
+<body>
+    <h1>NTP Device Dashboard</h1>
+    <div class="info-bar">
+        Device data refreshes every 5 minutes. Online status updates every 30 minutes or manually below.
+    </div>
+    <div style="margin-bottom: 20px;">
+        <button id="refresh-btn" class="btn" onclick="triggerRefresh()">Refresh Device Status</button>
+        <a href="/download" class="btn">Download CSV</a>
+        <span id="cooldown-msg"></span>
+    </div>
+    <table>
+        <tr>
+            <th>IP Address</th>
+            <th>Hostname</th>
+            <th>Software Version</th>
+            <th>Stratum</th>
+            <th>Clock Source</th>
+            <th>NTP Clients</th>
+            <th>Status</th>
+            <th>NTP Peer</th>
+            <th>Peer Source</th>
+        </tr>
+        {% for device in devices %}
+        <tr>
+            <td><a href="https://{{ device.ip }}" target="_blank">{{ device.ip }}</a></td>
+            <td>{{ device.hostname }}</td>
+            <td>{{ device.softwareVer }}</td>
+            <td>{{ device.localStratum }}</td>
+            <td>{{ device.localRef }}</td>
+            <td>{{ device.clientCount if device.clientCount is defined else 'N/A' }}</td>
+            <td class="{{ device.status }}">{{ device.status }}</td>
+            <td>{{ device.peer }}</td>
+            <td>{{ device.refID }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <script>
+        let lastRefresh = 0;
+        const cooldown = 60000;
+ 
+        function triggerRefresh() {
+            const now = Date.now();
+            if (now - lastRefresh < cooldown) {
+                const remaining = Math.ceil((cooldown - (now - lastRefresh)) / 1000);
+                document.getElementById('cooldown-msg').innerText = 'Please wait ' + remaining + 's before refreshing again.';
+                return;
+            }
+            lastRefresh = now;
+            const btn = document.getElementById('refresh-btn');
+            btn.classList.add('btn-disabled');
+            btn.disabled = true;
+            document.getElementById('cooldown-msg').innerText = 'Running port check...';
+            window.location.href = '/refresh';
+        }
+ 
+        // Auto refresh page every 5 minutes
+        setTimeout(function() {
+            window.location.href = '/';
+        }, 300000);
+
+        // Show countdown timer
+        let countdown = 300;
+        setInterval(function() {
+            countdown--;
+            if (countdown <= 0) countdown = 300;
+        }, 1000);
+    </script>
+</body>
+</html>

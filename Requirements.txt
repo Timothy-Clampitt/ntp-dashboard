@@ -1,0 +1,4 @@
+flask
+requests
+dnspython
+urllib3

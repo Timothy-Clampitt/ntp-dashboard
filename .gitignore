@@ -1,0 +1,31 @@
+# Auto-generated device lists
+online_devices.txt
+offline_devices.txt
+
+# Backup files
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.env
+
+# Docker - large folders not needed in repo
+site-packages/
+packages/
+
+# Generated reports
+ntp_report_*.csv
+*.log
+
+# Test scripts
+test_poll.py
+ntp-sysinfo-test1.sh
+
+# Old script files
+devices_altadmin.txt
+devices_v1.txt
+Final_Script.sh
+ping_check2.sh
